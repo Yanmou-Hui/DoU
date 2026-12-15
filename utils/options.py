@@ -22,7 +22,7 @@ class TrainCfg:
     lr_alpha: float = 1e-3
     lr_tau: float = 1e-4  # Temperature
     weight_decay: float = 1e-2
-    epochs: int = 30
+    epochs: int = 1
     batch_size: int = 256
     workers: int = 0
     grad_accum_steps: int = 1

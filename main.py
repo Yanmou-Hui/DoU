@@ -11,7 +11,7 @@ def main():
     )
     parser.add_argument("--train-csv", default="dataset/train.csv", help="Training image list")
     parser.add_argument("--val-csv", default="dataset/val.csv", help="Validation image list")
-    parser.add_argument("--epochs", type=int, default=1, help="Total number of epochs")
+    parser.add_argument("--epochs", type=int, default=TrainCfg.epochs, help="Total number of epochs")
     parser.add_argument("--batch-size", type=int, default=512, help="Images per batch")
     parser.add_argument("--warmup-steps", type=int, default=TrainCfg.warmup_steps, help="Learning rate warmup steps")
     parser.add_argument("--disable-amp", action="store_true", help="Train in full precision")

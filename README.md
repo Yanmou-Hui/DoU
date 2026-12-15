@@ -71,25 +71,15 @@ Replace the two paths with your own split directories. The script scans recursiv
 
 ### 3. Train DoU
 
-```bash
-python main.py
-```
-
-The defaults are **1 epoch**, **512 images per batch**, **500 warmup steps** and output directory `runs/DoU/`. Use a separate `--outdir` if you already have a checkpoint there.
-
-The loader drops incomplete training batches. Reduce `--batch-size` to fit your GPU and keep at least one full batch. For a short check with at least four training images, disable warmup and mixed precision. This avoids a zero learning rate on the first step and skipped updates while the gradient scaler adjusts.
+Train DoU for **1 epoch** with a batch size of 512 and 500 learning rate warmup steps.
 
 ```bash
-python main.py --epochs 1 --batch-size 4 --warmup-steps 0 --disable-amp --outdir runs/small
+python main.py --epochs 1 --batch-size 512 --warmup-steps 500 --outdir runs/DoU
 ```
 
-Each epoch produces validation metrics. The output directory contains `best.pth` (highest validation accuracy), `last.pth` (latest training state) and `log.json` (one JSON record per line).
+These are the defaults for `python main.py`. After one pass through the training set, the trainer validates once, saves `best.pth`, `last.pth` and `log.json` in `runs/DoU/`, then stops. Choose a different `--outdir` to preserve existing checkpoints.
 
-To resume the example through epoch 2, keep the same data and output directory. `--epochs` specifies the total number of epochs.
-
-```bash
-python main.py --epochs 2 --batch-size 4 --warmup-steps 0 --disable-amp --outdir runs/small --resume
-```
+The loader drops incomplete training batches. Reduce `--batch-size` if needed to fit your GPU and keep at least one full batch. For a very small dataset, use `--warmup-steps 0 --disable-amp` to avoid a zero initial learning rate and skipped updates while the gradient scaler adjusts.
 
 Use `--train-csv` and `--val-csv` for custom lists. Run `python main.py --help` for all flags. [TrainCfg](utils/options.py) defines the learning rates, loss weights and other training settings.
 
