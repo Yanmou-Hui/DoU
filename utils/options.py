@@ -42,7 +42,7 @@ class TrainCfg:
     jpg_qual = (70, 100)
 
     # Miscellaneous
-    seed: int = 42
+    seed: int = 829
     log_interval: int = 10
     alpha: float = 0.5  # Contrastive loss weight
     lambda_CIB: float = 1e-3  # Information bottleneck weight

@@ -35,9 +35,69 @@ DoU revisits representation learning for generated image detection. Instead of e
 
 ---
 
+## 🏋️ Training
+
+### 1. Install dependencies
+
+Run the commands from the repository root. Use a CUDA-enabled PyTorch build with a matching torchvision version. If you already have both installed, skip the first command.
+
+```bash
+python -m pip install torch torchvision
+python -m pip install numpy Pillow scipy opencv-python-headless scikit-learn tqdm
+python -m pip install git+https://github.com/openai/CLIP.git
+```
+
+Training starts from OpenAI CLIP ViT-L/14. The first run downloads the backbone to `~/.cache/clip/` if needed. The released DoU checkpoint is only needed for evaluating the pretrained detector.
+
+### 2. Prepare the image lists
+
+Keep training and validation images in separate folders. Within each split, place real images under `0_real/` and generated images under `1_fake/`.
+
+```text
+data/
+  train/
+    0_real/
+    1_fake/
+  val/
+    0_real/
+    1_fake/
+```
+
+```bash
+python dataset/csv_maker.py --train-root data/train --val-root data/val
+```
+
+Replace the two paths with your own split directories. The script scans recursively and writes `dataset/train.csv` and `dataset/val.csv` with columns `path,label` (`0` = real, `1` = generated). Check the printed class counts. The paths are absolute, so regenerate the lists if you move the images.
+
+### 3. Train DoU
+
+```bash
+python main.py
+```
+
+The defaults are **1 epoch**, **512 images per batch**, **500 warmup steps** and output directory `runs/DoU/`. Use a separate `--outdir` if you already have a checkpoint there.
+
+The loader drops incomplete training batches. Reduce `--batch-size` to fit your GPU and keep at least one full batch. For a short check with at least four training images, disable warmup and mixed precision. This avoids a zero learning rate on the first step and skipped updates while the gradient scaler adjusts.
+
+```bash
+python main.py --epochs 1 --batch-size 4 --warmup-steps 0 --disable-amp --outdir runs/small
+```
+
+Each epoch produces validation metrics. The output directory contains `best.pth` (highest validation accuracy), `last.pth` (latest training state) and `log.json` (one JSON record per line).
+
+To resume the example through epoch 2, keep the same data and output directory. `--epochs` specifies the total number of epochs.
+
+```bash
+python main.py --epochs 2 --batch-size 4 --warmup-steps 0 --disable-amp --outdir runs/small --resume
+```
+
+Use `--train-csv` and `--val-csv` for custom lists. Run `python main.py --help` for all flags. [TrainCfg](utils/options.py) defines the learning rates, loss weights and other training settings.
+
+---
+
 ## 📁 Evaluation Data Format
 
-For the current release, only evaluation is required. Each test dataset folder should follow the common real/fake structure:
+Each test dataset uses the same real/fake folder structure.
 
 ```text
 test_root/
@@ -79,11 +139,11 @@ Then use `--ckpt runs/DoU/best.pth` when running evaluation.
 
 ---
 
-## ⚡ Usage
+## ⚡ Evaluation
 
 ### ✅ Main Command
 
-For the current release, run the evaluation command below with the released checkpoint:
+Use the released checkpoint or pass the path to your own `best.pth` with `--ckpt`.
 
 ```bash
 python test.py \
