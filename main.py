@@ -31,6 +31,7 @@ def main():
 
     from models.dou import DoUNet, load_clip_to_cpu
     from trainer.trainer import Trainer
+    from utils.utils import set_seed
 
     cfg = TrainCfg(
         method="DoU",
@@ -43,6 +44,8 @@ def main():
         outdir=args.outdir,
     )
 
+    # Seed before initializing model parameters; Trainer also seeds training.
+    set_seed(cfg.seed)
     clip_model = load_clip_to_cpu(cfg)
     if not cfg.amp:
         clip_model.float()
